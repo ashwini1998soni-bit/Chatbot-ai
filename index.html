@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IndusInd Bank | Hiring Intelligence Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #1a1464;
+    --indigo-mid: #2a2080;
+    --indigo-light: #3d32a8;
+    --gold: #c8922a;
+    --gold-light: #e8b84b;
+    --gold-pale: #fdf3dc;
+    --cream: #faf8f3;
+    --white: #ffffff;
+    --text-dark: #0f0d2a;
+    --text-mid: #3d3a5c;
+    --text-muted: #7a7898;
+    --border: #e8e4f0;
+    --sidebar-w: 260px;
+    --header-h: 70px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text-dark); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+  header { height: var(--header-h); background: var(--indigo); display: flex; align-items: center; padding: 0 24px; gap: 14px; border-bottom: 2px solid var(--gold); z-index: 10; flex-shrink: 0; }
+  .logo-mark { width: 40px; height: 40px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 18px; color: var(--indigo); flex-shrink: 0; }
+  .header-text h1 { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--white); letter-spacing: 0.3px; }
+  .header-text p { font-size: 11px; color: var(--gold-light); font-weight: 400; letter-spacing: 1px; text-transform: uppercase; }
+  .header-badge { margin-left: auto; background: rgba(200,146,42,0.2); border: 1px solid var(--gold); color: var(--gold-light); font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px; letter-spacing: 0.5px; font-family: 'DM Mono', monospace; }
+
+  .layout { display: flex; flex: 1; overflow: hidden; }
+
+  aside { width: var(--sidebar-w); background: var(--indigo); display: flex; flex-direction: column; overflow-y: auto; border-right: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; }
+  aside::-webkit-scrollbar { width: 4px; } aside::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+  .sidebar-section { padding: 16px 12px 8px; font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+  .quick-btn { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin: 2px 8px; border-radius: 8px; cursor: pointer; font-size: 12.5px; color: rgba(255,255,255,0.75); font-weight: 400; transition: all 0.15s; border: none; background: none; width: calc(100% - 16px); text-align: left; line-height: 1.4; }
+  .quick-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .quick-btn .btn-icon { width: 28px; height: 28px; background: rgba(200,146,42,0.15); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .sidebar-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 10px 14px; }
+  .sidebar-footer { margin-top: auto; padding: 14px; border-top: 1px solid rgba(255,255,255,0.07); }
+  .sidebar-footer p { font-size: 10px; color: rgba(255,255,255,0.3); text-align: center; line-height: 1.6; }
+
+  main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  #chat { flex: 1; overflow-y: auto; padding: 28px 20px 16px; display: flex; flex-direction: column; gap: 18px; scroll-behavior: smooth; }
+  #chat::-webkit-scrollbar { width: 5px; } #chat::-webkit-scrollbar-track { background: transparent; } #chat::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  .msg { display: flex; gap: 12px; animation: msgIn 0.3s cubic-bezier(0.4,0,0.2,1); max-width: 820px; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.user { flex-direction: row-reverse; align-self: flex-end; }
+  .msg.ai { align-self: flex-start; }
+
+  .avatar { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .avatar.ai-av { background: linear-gradient(135deg, var(--indigo), var(--indigo-light)); color: var(--gold-light); font-family: 'Playfair Display', serif; font-size: 13px; }
+  .avatar.user-av { background: var(--gold); color: var(--indigo); }
+
+  .bubble { padding: 14px 18px; border-radius: 16px; font-size: 14px; line-height: 1.65; max-width: 680px; }
+  .msg.ai .bubble { background: var(--white); color: var(--text-dark); border: 1px solid var(--border); border-top-left-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .msg.user .bubble { background: var(--indigo); color: #fff; border-top-right-radius: 4px; }
+
+  .bubble h3 { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: var(--indigo); margin: 14px 0 6px; }
+  .bubble h3:first-child { margin-top: 0; }
+  .bubble p { margin: 6px 0; }
+  .bubble ul { padding-left: 20px; margin: 6px 0; }
+  .bubble li { margin: 5px 0; line-height: 1.5; }
+  .bubble strong { font-weight: 600; color: var(--text-dark); }
+
+  .flag-green { background: #f0fdf4; border-left: 3px solid #22c55e; padding: 8px 12px; border-radius: 0 6px 6px 0; font-size: 13px; margin: 5px 0; }
+  .flag-red { background: #fef2f2; border-left: 3px solid #ef4444; padding: 8px 12px; border-radius: 0 6px 6px 0; font-size: 13px; margin: 5px 0; }
+  .flag-warn { background: #fffbeb; border-left: 3px solid var(--gold); padding: 8px 12px; border-radius: 0 6px 6px 0; font-size: 13px; margin: 5px 0; }
+
+  .q-card { background: #f8f7ff; border: 1px solid #ddd8f8; border-radius: 8px; padding: 10px 14px; margin: 6px 0; font-size: 13px; line-height: 1.5; }
+  .q-card .q-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--indigo-light); font-weight: 600; margin-bottom: 4px; }
+
+  .score-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; font-size: 12.5px; }
+  .score-row .s-label { width: 100px; color: var(--text-muted); font-weight: 500; }
+  .score-row .s-bar { flex: 1; height: 6px; background: #eee; border-radius: 10px; overflow: hidden; }
+  .score-row .s-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--indigo), var(--indigo-light)); }
+  .score-row .s-pts { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-mid); width: 40px; text-align: right; }
+
+  .tag-inline { display: inline-block; background: var(--gold-pale); border: 1px solid #e8c96a; color: #a07010; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; font-family: 'DM Mono', monospace; margin: 2px 3px; cursor: pointer; }
+
+  .bubble table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 10px 0; }
+  .bubble th { background: var(--indigo); color: #fff; padding: 7px 10px; text-align: left; font-weight: 500; }
+  .bubble td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .bubble tr:nth-child(even) td { background: #fafaf9; }
+
+  #welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; flex: 1; }
+  .welcome-logo { width: 64px; height: 64px; background: linear-gradient(135deg, var(--indigo), var(--indigo-light)); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--gold-light); margin-bottom: 20px; box-shadow: 0 8px 24px rgba(26,20,100,0.2); }
+  #welcome h2 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: var(--indigo); margin-bottom: 10px; }
+  #welcome p { font-size: 14px; color: var(--text-muted); max-width: 420px; line-height: 1.6; margin-bottom: 28px; }
+  .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 560px; }
+  .pill { background: var(--white); border: 1px solid var(--border); color: var(--text-mid); padding: 8px 16px; border-radius: 50px; font-size: 13px; cursor: pointer; transition: all 0.15s; font-weight: 500; }
+  .pill:hover { border-color: var(--indigo-light); color: var(--indigo); background: #f4f2ff; transform: translateY(-1px); }
+
+  .input-area { padding: 12px 20px 16px; background: var(--cream); border-top: 1px solid var(--border); flex-shrink: 0; }
+  .input-wrap { display: flex; align-items: flex-end; gap: 10px; background: var(--white); border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 14px; transition: border-color 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .input-wrap:focus-within { border-color: var(--indigo-light); box-shadow: 0 0 0 3px rgba(61,50,168,0.08); }
+  #user-input { flex: 1; border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text-dark); background: transparent; resize: none; min-height: 24px; max-height: 120px; line-height: 1.5; }
+  #user-input::placeholder { color: var(--text-muted); }
+  #send-btn { width: 36px; height: 36px; background: var(--indigo); border: none; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
+  #send-btn:hover { background: var(--indigo-light); transform: translateY(-1px); }
+  #send-btn svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; }
+  .input-hint { font-size: 11px; color: var(--text-muted); margin-top: 7px; text-align: center; }
+
+  .typing-dots { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+  .typing-dots span { width: 7px; height: 7px; background: var(--indigo-light); border-radius: 50%; animation: bounce 1.2s infinite; opacity: 0.6; }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-6px); opacity: 1; } }
+
+  @media (max-width: 700px) { aside { display: none; } .header-badge { display: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">IB</div>
+  <div class="header-text">
+    <h1>IndusInd Bank — Hiring Intelligence</h1>
+    <p>Talent Acquisition Assistant · FY 2025–26</p>
+  </div>
+  <span class="header-badge">OFFLINE · CONFIDENTIAL</span>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="sidebar-section">Quick Topics</div>
+    <button class="quick-btn" onclick="ask('RM Assets role overview and success profile')"><span class="btn-icon">🏦</span>RM Assets Role Overview</button>
+    <button class="quick-btn" onclick="ask('all BEI interview questions')"><span class="btn-icon">🎯</span>All BEI Interview Questions</button>
+    <button class="quick-btn" onclick="ask('green flags and red flags candidate evaluation')"><span class="btn-icon">🚦</span>Green & Red Flags</button>
+    <button class="quick-btn" onclick="ask('BDM sales officer role hiring playbook')"><span class="btn-icon">💼</span>BDM / Sales Officer Hiring</button>
+    <button class="quick-btn" onclick="ask('AI assessment framework RM assets')"><span class="btn-icon">🤖</span>AI Assessment Framework</button>
+    <button class="quick-btn" onclick="ask('recruitment strategy 5 pillars')"><span class="btn-icon">📋</span>Recruitment Strategy Pillars</button>
+    <div class="sidebar-divider"></div>
+    <button class="quick-btn" onclick="ask('competitor sourcing profiles HDFC ICICI Axis')"><span class="btn-icon">🔍</span>Competitor Sourcing Profiles</button>
+    <button class="quick-btn" onclick="ask('delegation of authority hiring approval matrix')"><span class="btn-icon">✅</span>Hiring Approval Matrix</button>
+    <button class="quick-btn" onclick="ask('grade fitment education experience')"><span class="btn-icon">📊</span>Grade Fitment Framework</button>
+    <button class="quick-btn" onclick="ask('interview scoring weights dimensions')"><span class="btn-icon">⭐</span>Interview Scoring Guide</button>
+    <button class="quick-btn" onclick="ask('compliance KYC BEI questions')"><span class="btn-icon">⚖️</span>Compliance BEI Questions</button>
+    <button class="quick-btn" onclick="ask('deviation approval matrix grade age experience gap')"><span class="btn-icon">📐</span>Deviation Approvals</button>
+    <button class="quick-btn" onclick="ask('grade parity competition ICICI HDFC Axis Kotak')"><span class="btn-icon">🏆</span>Grade Parity vs Competitors</button>
+    <button class="quick-btn" onclick="ask('rehire cooling period joining date blood relatives guidelines')"><span class="btn-icon">📌</span>Other HR Guidelines</button>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-footer"><p>IndusInd Bank<br>Human Resources · Talent Acquisition<br>FY 2025–26 · 100% Offline</p></div>
+  </aside>
+
+  <main>
+    <div id="chat">
+      <div id="welcome">
+        <div class="welcome-logo">IB</div>
+        <h2>Hiring Intelligence Assistant</h2>
+        <p>Your complete guide to IndusInd Bank's RM, BDM, and Recruitment Strategy playbooks — works fully offline, no internet needed.</p>
+        <div class="pill-grid">
+          <span class="pill" onclick="ask('strong RM candidate green flags to look for')">Strong RM Candidate Profile</span>
+          <span class="pill" onclick="ask('sales orientation BEI questions')">Sales Orientation BEI Questions</span>
+          <span class="pill" onclick="ask('cautious profiles to avoid hiring')">Profiles to Avoid</span>
+          <span class="pill" onclick="ask('interview scoring framework weights')">Interview Scoring</span>
+          <span class="pill" onclick="ask('recruitment flow step by step')">Recruitment Flow</span>
+          <span class="pill" onclick="ask('compliance KYC BEI interview questions')">Compliance BEI Questions</span>
+          <span class="pill" onclick="ask('grade parity benchmarks ICICI HDFC Axis')">Grade vs Competitors</span>
+          <span class="pill" onclick="ask('deviation approval matrix')">Deviation Approvals</span>
+        </div>
+      </div>
+    </div>
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="user-input" rows="1" placeholder="Ask about hiring playbooks, BEI questions, candidate profiles, grade fitment…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button id="send-btn" onclick="sendMessage()" title="Send">
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+      </div>
+      <p class="input-hint">✅ Works 100% offline · IndusInd Bank HR · Internal Use Only</p>
+    </div>
+  </main>
+</div>
+
+<script>
+// ════════════════ KNOWLEDGE BASE ════════════════
+const KB = [
+  {
+    id: 'recruitment_strategy',
+    keys: ['recruitment strategy','5 pillar','pillar','vision','future ready','hire right','redefine process','candidate experience','internal talent','way forward','campus','diversity','onboarding strategy'],
+    title: 'Recruitment Strategy — 5 Pillars',
+    html: `<h3>Vision</h3><p>To build a <strong>future-ready, high-performing workforce</strong> by attracting top talent aligned to the Bank's cultural anchors.</p><h3>5 Pillars</h3><div class="q-card"><div class="q-num">PILLAR 1</div><strong>Hire Right</strong> — Redefine the right candidate, analytics-driven decisions, selection aligned to culture fit.</div><div class="q-card"><div class="q-num">PILLAR 2</div><strong>Future Ready</strong> — Look beyond conventional talent pools, technology-enabled recruitment, redefined onboarding.</div><div class="q-card"><div class="q-num">PILLAR 3</div><strong>Redefine Process</strong> — Seamless documentation, background checks, pre-boarding touchpoints (welcome messages, team connects, joining readiness). Sourcing framework, structured selection, first-time right offer.</div><div class="q-card"><div class="q-num">PILLAR 4</div><strong>Candidate Experience</strong> — Through redefined process and seamless onboarding.</div><div class="q-card"><div class="q-num">PILLAR 5</div><strong>Internal Talent Pipeline</strong> — Build and maintain internal talent pools. Job Rotations supported by IJPs.</div><h3>Philosophy — Cultural Fit + Functional Skills</h3><p>Evaluate holistically. <strong>Fit for Bank, Fit for Role.</strong></p><ul><li>High in both cultural + functional → <strong>Ideal hire</strong></li><li>Strong in one dimension → <strong>Can be trained</strong></li><li>Low in both → <strong>Misfit — do not hire</strong></li></ul><h3>Right Hire Framework</h3><ul><li><strong>Cultural Alignment:</strong> Culture of Compliance, Collaboration, Organization First</li><li><strong>Skill & Knowledge:</strong> Functional/Domain, Analytical & Problem-Solving, Digital & Tech Skills</li><li><strong>Behavior Anchors:</strong> Ownership & Execution, Sales Orientation, Growth Mindset</li></ul><h3>Way Forward</h3><ul><li>AI-led Screening — intelligent filtering for best-fit candidates</li><li>Digital Hiring Journey — smooth, automated, fast candidate experience</li><li>Diversity Hiring — access to large talent pool</li><li>Look beyond BFSI — Hire for Skills, Train for Knowledge</li><li>Campus Hiring — early-career talent groomed into future leaders</li><li>New Age Banker Program</li></ul>`
+  },
+  {
+    id: 'recruitment_flow',
+    keys: ['recruitment flow','hiring flow','step by step','process','sourcing','shortlist','risk screening','compliance screening','bgv','background verification','cibil','cpcs','fircosoft','fraud registry','ekyc','e-kyc','pre-boarding','post joining'],
+    title: 'Recruitment Flow — Step by Step',
+    html: `<h3>Step-by-Step Recruitment Flow</h3><div class="q-card"><div class="q-num">STEP 1 — APPLICANT POOL</div>Sources: <strong>Indus Referral, Campus, Local Sourcing, E-Channels, New Age Bankers Program</strong></div><div class="q-card"><div class="q-num">STEP 2 — RESUME SCREENING</div>Shortlisting of applicants per defined SOP</div><div class="q-card"><div class="q-num">STEP 3 — SELECTION</div>Role-specific selection to ascertain IndusInd Bank fit</div><div class="q-card"><div class="q-num">STEP 4 — RISK & COMPLIANCE SCREENING</div>CIBIL, CPCS, Fircosoft, Central Fraud Registry (CFR), e-KYC, Background Verification</div><div class="q-card"><div class="q-num">STEP 5 — OFFER</div>Best offer at first go — as per Fitment Guidelines</div><div class="q-card"><div class="q-num">STEP 6 — JOINED</div>Pre & Post Joining Onboarding Experience</div><h3>Onboarding Strategy</h3><ul><li>Handholding for cultural alignment</li><li>Addressing emotional uncertainties</li><li>Facilitating clarity of role</li><li>Candidate experience through redefined process and seamless onboarding</li></ul>`
+  },
+  {
+    id: 'rm_liabilities',
+    keys: ['rm role','relationship manager','liabilities','banking rm','kam','affluent','nri rm','pioneer','tasc','portfolio 200','casa target','wallet share','rm overview','rm profile','rm success','rm liabilities'],
+    title: 'RM (Liabilities / Banking) — Role & Success Profile',
+    html: `<h3>Role Purpose</h3><p>RMs are the <strong>revenue engine and face of IndusInd Bank</strong> — responsible for deepening wallet share, acquiring new clients, delivering service and cross-selling assets and fee products.</p><h3>Designations</h3><table><tr><th>Designation</th><th>Segment</th></tr><tr><td>KAM / RM</td><td>Consumer Banking</td></tr><tr><td>Affluent / NRI RM</td><td>Wealth / HNI</td></tr><tr><td>Pioneer RM</td><td>Pioneer Banking</td></tr><tr><td>RM TASC</td><td>TASC</td></tr></table><h3>Core Work</h3><ul><li>Manage & grow portfolio of <strong>200–500 customers</strong></li><li>Achieve CASA, loan, and fee income targets</li><li>Onboard new-to-bank customers via self-sourcing</li><li>Ensure KYC / AML compliance on all accounts</li><li>Collaborate with product, credit & operations teams</li><li>Cross-sell Banking Products (CASA, FD, Cards)</li></ul><h3>Success Profile</h3><ul><li><strong>Cultural:</strong> Sales Orientation, Product Knowledge, Compliance Mindset</li><li><strong>Functional:</strong> Portfolio & Client Assessment, Compliance & KYC, Growth Mindset & Customer Prospecting</li><li><strong>Behavioral:</strong> Collaboration, Organization First, Digital Fluency</li></ul><h3>Qualifications</h3><ul><li>Graduate (B.Com / BBA / BA); MBA/PGDM preferred</li><li>AMFI / NISM Certification — mandatory for Wealth RMs</li><li>IRDA Certification — added advantage</li></ul><h3>Experience by Level</h3><table><tr><th>Level</th><th>Experience</th><th>Target Background</th></tr><tr><td>KAM</td><td>1–3 yrs</td><td>ICICI RM Branch Banking; Axis Branch RM/BRO; HDFC PB Sales/PB Authorizer</td></tr><tr><td>RM</td><td>2–4 yrs</td><td>ICICI RM Branch Banking; Axis Branch RM/BRO; HDFC PB Sales/Insignia RM</td></tr><tr><td>Affluent/NRI/TASC RM</td><td>3–6 yrs</td><td>ICICI Sr. RM/RM Wealth & Trade/RM NRI; Axis Priority RM/Burgundy RM; HDFC Insignia/Imperia RM</td></tr></table>`
+  },
+  {
+    id: 'rm_assets',
+    keys: ['rm asset','assets role','home loan','hl','lap','personal loan','pl','credit card','auto','mortgage','wheels','unsecured','secured','disbursement','appraise','sanction','dsa','builder','open market','nbfc','ltv'],
+    title: 'RM Assets — Role & Success Profile',
+    html: `<h3>Role Purpose</h3><p>Originate, appraise and manage <strong>secured & unsecured asset products</strong> (Home Loans, LAP, Personal Loan, Credit Card, Auto, JL) for retail customers. Drive disbursement targets while maintaining portfolio quality.</p><h3>Designations</h3><table><tr><th>Designation</th><th>Segment</th></tr><tr><td>RM Mortgages & LAP</td><td>Mortgages</td></tr><tr><td>RM Personal Loan & Credit Cards</td><td>Unsecured</td></tr><tr><td>RM Wheels</td><td>Vehicles</td></tr></table><h3>Core Work</h3><ul><li>Lead generation via Branch-generated leads, DSA, builder tie-ups & open market</li><li>Coordinate with credit team for appraisal, sanction & documentation</li><li>Onboard new-to-bank customers via self-sourcing</li><li>Cross-sell CASA, FD & Cards to asset customers for wallet share</li><li>Adhere to KYC, fair-lending and audit norms at all stages</li><li>Market catchment & customer scoping</li></ul><h3>Success Profile</h3><ul><li><strong>Cultural:</strong> Sales Orientation, Compliance Mindset</li><li><strong>Functional:</strong> Asset product knowledge (HL, LAP, PL, CC, Auto), Credit & Underwriting basics, Relationship Management & Cross-Sell</li><li><strong>Behavioral:</strong> Collaboration, Organization First, Growth Mindset, Digital Fluency</li></ul><h3>Target Candidate</h3><ul><li>MBA / Graduate (B.Com / BBA / BA)</li><li><strong>2–8 years</strong> banking/NBFC Asset experience</li><li><strong>2+ years</strong> of sales experience</li></ul>`
+  },
+  {
+    id: 'competitor_sourcing',
+    keys: ['competitor','hdfc','axis bank','icici','kotak','citi','stanchart','standard chartered','source','sourcing','target profile','where to look','talent pool','preferred banker','priority rm','burgundy'],
+    title: 'Competitor Sourcing Profiles',
+    html: `<h3>RM Liabilities — Target Competitor Profiles</h3><table><tr><th>Bank</th><th>Target Roles</th></tr><tr><td>HDFC Bank</td><td>Preferred Banker, PB RM</td></tr><tr><td>Axis Bank</td><td>Branch RM, Sr. RM, Priority / Burgundy Wealth RM</td></tr><tr><td>ICICI Bank</td><td>Banking RM, RM Wealth & Trade, RM NRI</td></tr><tr><td>Kotak Mahindra</td><td>Digital-first RM profiles</td></tr><tr><td>Citi / StanChart</td><td>HNI / Wealth segments</td></tr></table><h3>RM Assets — Target Competitor Profiles</h3><table><tr><th>Bank</th><th>Target Roles</th></tr><tr><td>HDFC Bank</td><td>Retail Loan Officer, RM Assets & Liabilities, Sales Officer – Assets, Sales Manager Retail Assets, PB Sales, RM BB</td></tr><tr><td>Axis Bank</td><td>Retail Assets RM, Loan Sales Officer, Relationship Executive – Retail Loans</td></tr><tr><td>ICICI Bank</td><td>Banking RM, RM Retail Assets, RM Mortgage, RM Unsecured, RM Vehicles, RM CESG, RM Wealth</td></tr><tr><td>Kotak Mahindra</td><td>RM – Retail Assets (HL, PL, LAP, CC, Edu.), Acquisition Manager</td></tr></table><h3>BDM / Sales Officer — Target Competitor Profiles</h3><table><tr><th>Bank</th><th>Target Roles</th></tr><tr><td>HDFC Bank</td><td>Business Development Officer</td></tr><tr><td>Axis Bank</td><td>Executive, Sales Officer, Asst. Mgr. Sales</td></tr><tr><td>ICICI Bank</td><td>Relationship Manager</td></tr><tr><td>Kotak Mahindra</td><td>Sales Officer</td></tr></table><p>For BDM/Sales Officer: <em>Insurance / BFSI / Telecom / FMCG candidates with 1+ year sales experience are also suitable.</em></p>`
+  },
+  {
+    id: 'green_red_flags',
+    keys: ['green flag','red flag','cautious profile','disqualifier','decline','avoid','warning','signal','watch out','behavioral flag','hard disqualifier','probe deeper','advance'],
+    title: 'Green Flags & Red Flags — Candidate Evaluation',
+    html: `<h3>RM Liabilities — Behavioral Green Flags ✅</h3><div class="flag-green">Ownership language — says "I was responsible"</div><div class="flag-green">Specific numbers without prompting — AUM, conversion rates</div><div class="flag-green">Clear "why switch" tied to growth, not complaints</div><div class="flag-green">References named client relationships (non-confidential)</div><div class="flag-green">Asks smart questions about segment strategy or roadmap</div><div class="flag-green">Digital fluency — CRM, mobile banking, fintech tools</div><h3>RM Liabilities — Red Flags 🚩</h3><div class="flag-red">Vague performance claims — "always met targets" with no proof</div><div class="flag-red">Frequent job-hopping (3+ employers in 4 years)</div><div class="flag-red">Career break of more than 24 months cumulative</div><div class="flag-red">Age more than 33</div><div class="flag-red">Non-linear progression / no visible growth in role</div><h3>RM Assets — Cautious Profiles</h3><div class="flag-warn">Candidate working in DSA Channel</div><div class="flag-warn">Frequent job change — more than 3 in 5 years</div><div class="flag-warn">Experience gap more than 24 months</div><div class="flag-warn">Worked in only one product for more than 5 years</div><h3>BDM — Green Flags ✅</h3><div class="flag-green">Uses accountability language (I did / I changed / I learnt)</div><div class="flag-green">Specific NTB numbers cited</div><div class="flag-green">Clear "why switch" tied to growth</div><div class="flag-green">Enthusiasm for sales & banking, clear communication</div><h3>BDM — Red Flags 🚩</h3><div class="flag-red">Reluctance to do field work</div><div class="flag-red">Vague answers about sales experience</div><div class="flag-red">Blame-shifting for missed targets</div><div class="flag-red">Not aware of basic KYC</div><div class="flag-red">Avoids discussing a lost customer or deal failure</div><h3>Selection Decision Guide (Hard Disqualifiers)</h3><div class="flag-red">🚫 24+ months cumulative employment gap (unexplained)</div><div class="flag-red">🚫 3+ job changes in under 5 years without clear rationale</div>`
+  },
+  {
+    id: 'selection_framework',
+    keys: ['selection framework','cv shortlist','shortlist criteria','ai assessment','selection stage','stage 1','stage 2','stage 3','screen','selection process'],
+    title: 'Selection Framework — 3 Stages',
+    html: `<h3>Stage 1 — CV Shortlist</h3><ul><li>Role requirement</li><li>Experience (years, quality — on roll / off roll)</li><li>Domain of experience (Sales)</li></ul><h3>Stage 2 — AI-Based Assessment</h3><ul><li>Sales Orientation & Customer Acquisition</li><li>Relationship Management & Growth Mindset</li><li>Functional: Basic Banking Test + KYC (RM Liabilities); Basic Asset Test + Credit (RM Assets); Basic Banking Test + KYC norms (BDM)</li></ul><h3>Stage 3 — Interviews</h3><ul><li>Product & Process Knowledge</li><li>Cultural Fit / Attitude — Collaboration, Compliance Mindset, Organisation First</li></ul>`
+  },
+  {
+    id: 'ai_assessment',
+    keys: ['ai assessment','proctored','assessment design','25 mins','pass mark','60%','scorecard','video answer','mcq','eligibility challenge','cibil issue','property risk','delinquency risk','scenario','7 question'],
+    title: 'AI-Proctored Assessment Framework — RM Assets',
+    html: `<h3>Overview</h3><p><span class="tag-inline">7 Questions</span> <span class="tag-inline">25 Minutes</span> <span class="tag-inline">Mobile-enabled</span> <span class="tag-inline">AI-Proctored</span> <span class="tag-inline">Pass Mark: 60%</span> <span class="tag-inline">Auto-scorecard to Hiring Manager</span></p><h3>Section Breakdown</h3><table><tr><th>Section</th><th>Format</th><th>Topics</th></tr><tr><td>Banking & Product Knowledge</td><td>3 MCQs (Must-Have)</td><td>LTV ratios (HL/LAP/BL); EMI calculation & rate impact; Secured vs Unsecured products</td></tr><tr><td>Sales Orientation</td><td>1 Video Answer</td><td>Lead funnel management; Prioritising hot vs cold leads</td></tr><tr><td>Relationship Mgmt & Cross-sell</td><td>1 Video Answer</td><td>Identifying cross-sell trigger events in customer lifecycle</td></tr><tr><td>Customer Scoping / Growth Mindset</td><td>1 MCQ</td><td>Qualifying a prospect using income, obligation & intent signals</td></tr><tr><td>Situational Scenarios</td><td>4 Open Scenarios</td><td>See scenarios below</td></tr></table><h3>Assessment Scenarios</h3><div class="q-card"><div class="q-num">SCENARIO 1 — Eligibility Challenge</div>A salaried customer earns ₹75,000/month but has high existing EMIs. Will you recommend a loan? How would you structure the solution?</div><div class="q-card"><div class="q-num">SCENARIO 2 — CIBIL Issue</div>A customer has good income but a low CIBIL score due to past delays. What will you check before proceeding? Would you reject or negotiate terms?</div><div class="q-card"><div class="q-num">SCENARIO 3 — Property Risk</div>Legal verification highlights minor deviations in property documents. How will you handle this with the customer? Will you proceed or decline?</div><div class="q-card"><div class="q-num">SCENARIO 4 — Delinquency Risk</div>Your customer misses two EMIs due to job loss. What proactive steps will you take? How will you help retain the relationship?</div><p><em>Note: Unverifiable target claims from CV must be verified at the interview stage.</em></p>`
+  },
+  {
+    id: 'scoring',
+    keys: ['scoring','score','weight','points','pts','commercial','leadership','customer dimension','compliance score','digital score','rating','evaluation score','100 points'],
+    title: 'Interview Scoring Framework',
+    html: `<h3>Scoring Dimensions — Total 100 Points</h3><div class="score-row"><span class="s-label">Commercial</span><div class="s-bar"><div class="s-fill" style="width:35%"></div></div><span class="s-pts">35 pts</span></div><div class="score-row"><span class="s-label">Leadership</span><div class="s-bar"><div class="s-fill" style="width:25%"></div></div><span class="s-pts">25 pts</span></div><div class="score-row"><span class="s-label">Customer</span><div class="s-bar"><div class="s-fill" style="width:20%"></div></div><span class="s-pts">20 pts</span></div><div class="score-row"><span class="s-label">Compliance</span><div class="s-bar"><div class="s-fill" style="width:12%"></div></div><span class="s-pts">12 pts</span></div><div class="score-row"><span class="s-label">Digital</span><div class="s-bar"><div class="s-fill" style="width:8%"></div></div><span class="s-pts">8 pts</span></div><h3>What Each Dimension Covers</h3><ul><li><strong>Commercial (35 pts):</strong> Sales orientation, NTB acquisition, revenue generation, product cross-sell ability</li><li><strong>Leadership (25 pts):</strong> Growth mindset, collaboration, team contribution, ownership</li><li><strong>Customer (20 pts):</strong> Relationship management, customer retention, service recovery</li><li><strong>Compliance (12 pts):</strong> KYC awareness, process adherence, audit mindset, fair lending</li><li><strong>Digital (8 pts):</strong> CRM usage, mobile banking enablement, digital fluency, phygital approach</li></ul><h3>Interview Signals</h3><div class="flag-green">✅ Structured sales process — customer prospection and plans to acquire</div><div class="flag-green">✅ Customer-first stories with real numbers</div><div class="flag-green">✅ Stories of strong relationship management and cross-sell</div><div class="flag-red">🚩 Blame-shifting for missed targets</div><div class="flag-red">🚩 Transactional rather than consultative approach</div><div class="flag-red">🚩 No examples of long-term relationship building</div>`
+  },
+  {
+    id: 'bei_sales',
+    keys: ['bei sales','sales orientation','sales question','customer acquisition','ntb','new to bank','prospect','lead','convert','cross sell','cold prospect','persona','digital lead','sales bei','catchment'],
+    title: 'BEI Questions — Sales Orientation & Customer Acquisition',
+    html: `<h3>Sales Orientation & Customer Acquisition — RM Liabilities & RM Assets</h3><div class="q-card"><div class="q-num">Q1</div>Tell me about the last 3 new-to-bank clients you acquired without a branch referral or bank-generated lead. How did you identify, approach, and convert each one?</div><div class="q-card"><div class="q-num">Q2</div>Your branch has set a monthly NTB CASA target of 30 accounts. You've acquired 12 in the first 15 days. Walk through how you'd close the remaining 18.</div><div class="q-card"><div class="q-num">Q3</div>A salary account holder with ₹60,000 monthly credits has no other products. How do you identify the best next product to cross-sell and what's your pitch approach?</div><div class="q-card"><div class="q-num">Q4</div>A cold prospect says, "I already have an account with competition — your rates are the same." How do you respond and advance the conversation?</div><div class="q-card"><div class="q-num">Q5</div>Describe the top 2–3 customer personas in your current or target catchment area. How do you tailor your sales approach for each?</div><div class="q-card"><div class="q-num">Q6</div>If your branch got 50 digital leads this month with a 10% conversion rate, what improvements would you suggest to increase conversion to 20%?</div><h3>Growth Mindset & Customer Acquisition — BDM / Sales Officer</h3><div class="q-card"><div class="q-num">B-Q1</div>How do you identify and approach 10 new prospects in a new territory in your first week?</div><div class="q-card"><div class="q-num">B-Q2</div>A prospect says "I'll think about it." Walk me through your next 3 steps.</div><div class="q-card"><div class="q-num">B-Q3</div>Share an experience where you worked for a long time to acquire a customer.</div><div class="q-card"><div class="q-num">B-Q4</div>A customer walks in for a fixed deposit but has ₹10L idle in savings. How do you cross-sell?</div><div class="q-card"><div class="q-num">B-Q5</div>Share your plans / activities you do to acquire customers in the catchment.</div><div class="q-card"><div class="q-num">B-Q6</div>Walk me through how you would prospect and onboard a new CASA customer.</div><div class="q-card"><div class="q-num">B-Q7</div>Describe a quarter where you missed your target. What did you do differently the next quarter?</div>`
+  },
+  {
+    id: 'bei_relationship',
+    keys: ['bei relationship','relationship management','portfolio','retain customer','re-engage','rebuild trust','customer unhappy','service recovery','growth mindset','transact','60 days','500 account'],
+    title: 'BEI Questions — Relationship Management & Growth Mindset',
+    html: `<h3>Relationship Management & Growth Mindset</h3><div class="q-card"><div class="q-num">Q1</div>How do you handle a situation where a customer is right to be unhappy — the bank made an error. What steps do you take and how do you turn it around?</div><div class="q-card"><div class="q-num">Q2</div>How do you prioritize which customers to call this week from a 500-account portfolio? What signals tell you someone needs attention?</div><div class="q-card"><div class="q-num">Q3</div>A long-term customer is moving their salary account to another bank for a higher interest rate. Walk through how you retain them.</div><div class="q-card"><div class="q-num">Q4</div>Describe a scenario where you cross-sold multiple banking products. How did you identify customer needs?</div><div class="q-card"><div class="q-num">Q5</div>You manage a portfolio of 450 accounts. One high-value customer hasn't transacted in 60 days. How do you re-engage them and what do you check first?</div><div class="q-card"><div class="q-num">Q6</div>A premium customer complains that their RM changed 3 times in 18 months. How do you rebuild trust in the first 30 days of taking over?</div>`
+  },
+  {
+    id: 'bei_compliance',
+    keys: ['compliance','kyc','bei compliance','process','bend','bypass','audit','documentation','fair lending','aml','mistake','miscommunication','compliance question','compliance bei','declined sale'],
+    title: 'BEI Questions — Compliance Orientation',
+    html: `<h3>Compliance Orientation BEI Questions</h3><p><em>Applies to: RM Liabilities, RM Assets, BDM</em></p><div class="q-card"><div class="q-num">Q1</div>Give an example of a sales opportunity you declined due to compliance issues / customer not meeting KYC norms.</div><div class="q-card"><div class="q-num">Q2</div>Tell us about a time when you strictly followed documentation, KYC, or compliance requirements even though it slowed down your sale or process.</div><div class="q-card"><div class="q-num">Q3</div>Tell us about a time you made a mistake or miscommunicated something to a customer. How did you correct it?</div><div class="q-card"><div class="q-num">Q4</div>Describe a time when a customer or colleague asked you to bend or bypass a process for convenience. How did you handle it?</div><div class="q-card"><div class="q-num">Q5</div>Tell me about a time you had a product target to hit but the best product for the client was clearly not the high-incentive one. What did you recommend and why?</div><h3>Interview Signals — Compliance</h3><div class="flag-green">✅ Customer requirement & apt product recommendation</div><div class="flag-green">✅ Open to speak about mistakes and corrective actions undertaken</div><div class="flag-green">✅ Instances of ensuring closure of cross-sell opportunity with relevant team</div><div class="flag-red">🚩 Justifies skipping process norms or KYC norms for a sales opportunity</div><div class="flag-red">🚩 Not able to provide examples/reference of CRM use post customer visit</div><div class="flag-red">🚩 Avoids cross-functional work / working with other teams</div>`
+  },
+  {
+    id: 'bei_collaboration',
+    keys: ['collaboration','team','cross functional','credit team','operations','centralised','colleague','branch goal','individual target','self-glory','team effort','cooperation','bei collaboration','bei cultural','cultural alignment'],
+    title: 'BEI Questions — Collaboration & Cultural Alignment',
+    html: `<h3>Collaboration — Not Self-Glory</h3><p><em>Applies to: RM Liabilities, RM Assets, BDM</em></p><div class="q-card"><div class="q-num">Q1</div>Tell me about a significant business win where the success was truly a team effort. How did you ensure credit was shared appropriately?</div><div class="q-card"><div class="q-num">Q2</div>Describe a time when you had to work cross-functionally — with credit, operations, or centralised teams — to get something done for your branch. What was your approach, and how did you navigate conflicts or misalignments?</div><div class="q-card"><div class="q-num">Q3</div>Describe a situation where a colleague's client had an urgent problem while the RM was unavailable. How did you step in, and how did you ensure the relationship was managed well?</div><div class="q-card"><div class="q-num">Q4</div>Describe a situation where you had to prioritise a branch or team goal over your own individual target. How did you make that decision and what happened?</div><h3>BDM-Specific Collaboration Questions</h3><div class="q-card"><div class="q-num">B-Q1</div>Describe a time you needed support from another team member from the branch to close a deal. How did you manage that relationship?</div><div class="q-card"><div class="q-num">B-Q2</div>Describe a situation where your sourced customer had a service issue as the RM was not available. How did you step in?</div><div class="q-card"><div class="q-num">B-Q3</div>Describe a situation where you had to prioritise a branch or team goal over your own individual target.</div>`
+  },
+  {
+    id: 'bdm_role',
+    keys: ['bdm','bde','business development','sales officer','bde bdm','ec bde','account opening','activate','mobile banking net banking','bdm role','sales officer role','new age banker'],
+    title: 'BDM / Sales Officer (BDE/BDM) — Role & Hiring Playbook',
+    html: `<h3>Role Purpose</h3><p>BDE/BDM are responsible for <strong>acquiring new customers</strong> to the bank and cross-selling products to existing clients.</p><h3>Designations</h3><table><tr><th>Designation</th><th>Segment</th></tr><tr><td>BDE / BDM</td><td>Consumer Banking</td></tr><tr><td>EC BDE / BDM</td><td>Consumer Banking (EC)</td></tr></table><h3>Core Work</h3><ul><li>Acquire new-to-bank clients by meeting and convincing them to open a bank account</li><li>Ensure quality and profile of clients meet bank standards</li><li>Check KYC documents on new client account opening forms</li><li>Activate newly onboarded customers on Mobile Banking/Net Banking</li><li>Cross-sell products to previously acquired clients</li><li>Represent IndusInd brand in the community</li></ul><h3>Suitable Profile</h3><ul><li>Graduate in any discipline</li><li>Sales experience of <strong>1–3 years</strong>, irrespective of industry</li><li>Age less than <strong>28 years</strong></li><li>Insurance / BFSI / Telecom / FMCG with 1+ year sales experience</li></ul><h3>Cautious Profiles — Avoid</h3><div class="flag-red">No Sales exposure</div><div class="flag-red">Frequent Job Changes — every 6 months to 1 year</div><div class="flag-red">High age with no role change or elevation</div><h3>Success Profile</h3><ul><li><strong>Cultural:</strong> Sales Orientation, Product Knowledge, Collaboration, Process & KYC, Compliance Orientation</li><li><strong>Behavioral:</strong> Growth Mindset & Customer Prospecting, Digital Fluency (Phygital banking enabler)</li></ul>`
+  },
+  {
+    id: 'all_bei',
+    keys: ['all bei','all questions','all interview questions','complete bei','full list','every question','give me all','list all','complete list'],
+    title: 'All BEI Interview Questions — Complete Reference',
+    html: `<h3>A — Sales Orientation & Customer Acquisition</h3><div class="q-card"><div class="q-num">A-Q1</div>Tell me about the last 3 new-to-bank clients you acquired without a branch referral or bank-generated lead. How did you identify, approach, and convert each one?</div><div class="q-card"><div class="q-num">A-Q2</div>Your branch has set a monthly NTB CASA target of 30 accounts. You've acquired 12 in the first 15 days. Walk through how you'd close the remaining 18.</div><div class="q-card"><div class="q-num">A-Q3</div>A salary account holder with ₹60,000 monthly credits has no other products. How do you identify the best next product to cross-sell?</div><div class="q-card"><div class="q-num">A-Q4</div>A cold prospect says, "I already have an account with competition — your rates are the same." How do you respond?</div><div class="q-card"><div class="q-num">A-Q5</div>Describe the top 2–3 customer personas in your catchment area. How do you tailor your sales approach for each?</div><div class="q-card"><div class="q-num">A-Q6</div>If your branch got 50 digital leads this month with a 10% conversion rate, what improvements would you suggest to increase conversion to 20%?</div><h3>B — Relationship Management & Growth Mindset</h3><div class="q-card"><div class="q-num">B-Q1</div>How do you handle a situation where a customer is right to be unhappy — the bank made an error. What steps do you take?</div><div class="q-card"><div class="q-num">B-Q2</div>How do you prioritize which customers to call this week from a 500-account portfolio?</div><div class="q-card"><div class="q-num">B-Q3</div>A long-term customer is moving their salary account to another bank for a higher interest rate. Walk through how you retain them.</div><div class="q-card"><div class="q-num">B-Q4</div>Describe a scenario where you cross-sold multiple banking products. How did you identify customer needs?</div><div class="q-card"><div class="q-num">B-Q5</div>You manage a portfolio of 450 accounts. One high-value customer hasn't transacted in 60 days. How do you re-engage?</div><div class="q-card"><div class="q-num">B-Q6</div>A premium customer complains that their RM changed 3 times in 18 months. How do you rebuild trust in the first 30 days?</div><h3>C — Compliance Orientation</h3><div class="q-card"><div class="q-num">C-Q1</div>Give an example of a sales opportunity you declined due to compliance issues / KYC norms.</div><div class="q-card"><div class="q-num">C-Q2</div>Tell us about a time you strictly followed documentation or KYC requirements even though it slowed your sale.</div><div class="q-card"><div class="q-num">C-Q3</div>Tell us about a time you made a mistake or miscommunicated something to a customer. How did you correct it?</div><div class="q-card"><div class="q-num">C-Q4</div>Describe a time when someone asked you to bend or bypass a process for convenience. How did you handle it?</div><div class="q-card"><div class="q-num">C-Q5</div>Tell me about a time you had a target to hit but the best product for the client was not the high-incentive one. What did you recommend?</div><h3>D — Collaboration, Not Self-Glory</h3><div class="q-card"><div class="q-num">D-Q1</div>Tell me about a significant business win that was truly a team effort. How did you ensure credit was shared appropriately?</div><div class="q-card"><div class="q-num">D-Q2</div>Describe a time you had to work cross-functionally — with credit, operations, or centralised teams — to get something done. How did you navigate conflicts?</div><div class="q-card"><div class="q-num">D-Q3</div>Describe a situation where a colleague's client had an urgent problem while the RM was unavailable. How did you step in?</div><div class="q-card"><div class="q-num">D-Q4</div>Describe a situation where you had to prioritise a branch or team goal over your own individual target.</div><h3>E — BDM / Sales Officer Specific Questions</h3><div class="q-card"><div class="q-num">E-Q1</div>How do you identify and approach 10 new prospects in a new territory in your first week?</div><div class="q-card"><div class="q-num">E-Q2</div>A prospect says "I'll think about it." Walk me through your next 3 steps.</div><div class="q-card"><div class="q-num">E-Q3</div>Share an experience where you worked for a long time to acquire a customer.</div><div class="q-card"><div class="q-num">E-Q4</div>A customer walks in for a fixed deposit but has ₹10L idle in savings. How do you cross-sell?</div><div class="q-card"><div class="q-num">E-Q5</div>Walk me through how you would prospect and onboard a new CASA customer.</div><div class="q-card"><div class="q-num">E-Q6</div>Describe a quarter where you missed your target. What did you do differently the next quarter?</div>`
+  },
+  {
+    id: 'grade_fitment',
+    keys: ['grade fitment','grade','fitment','education','experience matrix','tier 1','tier 2','mba','ca','campus fitment','graduate fitment','officer','executive','am','dm','mgr','cm','avp','dvp','vp','mt','et','campus grade'],
+    title: 'Grade Fitment Framework',
+    html: `<h3>Graduate Experience → Grade</h3><table><tr><th>Grade</th><th>Graduate Experience</th><th>Other MBA Experience</th></tr><tr><td>Officer</td><td>0–1 yr</td><td>—</td></tr><tr><td>Executive</td><td>≥1 and &lt;2 yrs</td><td>—</td></tr><tr><td>AM</td><td>≥2 and &lt;4 yrs</td><td>0–2 yrs</td></tr><tr><td>DM</td><td>≥4 and &lt;6 yrs</td><td>≥2 and &lt;4 yrs</td></tr><tr><td>MGR</td><td>≥6 and &lt;8 yrs</td><td>≥4 and &lt;6 yrs</td></tr><tr><td>CM</td><td>≥8 and &lt;10 yrs</td><td>≥6 and &lt;8 yrs</td></tr><tr><td>AVP1</td><td>≥10 and &lt;12 yrs</td><td>≥8 and &lt;10 yrs</td></tr><tr><td>AVP2</td><td>≥12 and &lt;14 yrs</td><td>≥10 and &lt;12 yrs</td></tr><tr><td>DVP1</td><td>≥13 and &lt;16 yrs</td><td>≥12 and &lt;15 yrs</td></tr><tr><td>DVP2</td><td>≥15 and &lt;18 yrs</td><td>≥14 and &lt;17 yrs</td></tr><tr><td>VP1</td><td>≥17 and &lt;20 yrs</td><td>≥16 and &lt;19 yrs</td></tr><tr><td>VP2</td><td>≥20 and &lt;23 yrs</td><td>≥18 and &lt;21 yrs</td></tr></table><h3>Age → Grade Fitment</h3><table><tr><th>Grade</th><th>Max Age</th></tr><tr><td>Officer</td><td>&lt;22 yrs</td></tr><tr><td>Executive</td><td>&lt;23 yrs</td></tr><tr><td>AM</td><td>&lt;25 yrs</td></tr><tr><td>DM</td><td>&lt;27 yrs</td></tr><tr><td>MGR</td><td>&lt;30 yrs</td></tr><tr><td>CM</td><td>&lt;32 yrs</td></tr><tr><td>AVP1/AVP2</td><td>&lt;35 yrs</td></tr><tr><td>DVP1/DVP2</td><td>&lt;37 yrs</td></tr><tr><td>VP1</td><td>&lt;42 yrs</td></tr><tr><td>VP2</td><td>&lt;45 yrs</td></tr></table><p><em>Age deviation &lt;24 months → Zonal Acquisition Head. Age deviation ≥24 months → TA Head.</em></p><h3>Campus Fitment — Tier 1 MBA / Tech / CA (First Attempt)</h3><table><tr><th>Grade</th><th>Batch</th><th>Experience</th></tr><tr><td>MT</td><td>2026</td><td>&lt;1 yr</td></tr><tr><td>Manager</td><td>2025</td><td>≥1 and &lt;2 yrs</td></tr><tr><td>Chief Manager</td><td>2024 & 2023</td><td>≥2 and &lt;4 yrs</td></tr><tr><td>AVP1</td><td>2022 & 2021</td><td>≥4 and &lt;6 yrs</td></tr><tr><td>Market Fitment</td><td>2020 and earlier</td><td>≥6 yrs</td></tr></table><h3>Campus Fitment — Tier 2 / CA Multiple Attempt</h3><table><tr><th>Grade</th><th>Batch</th><th>Experience</th></tr><tr><td>ET (Executive Trainee)</td><td>2026</td><td>&lt;1 yr</td></tr><tr><td>Deputy Manager</td><td>2025</td><td>≥1 and &lt;2 yrs</td></tr><tr><td>Manager</td><td>2024 & 2023</td><td>≥2 and &lt;4 yrs</td></tr><tr><td>Chief Manager</td><td>2022 & 2021</td><td>≥4 and &lt;6 yrs</td></tr><tr><td>Market Fitment</td><td>2020 and earlier</td><td>≥6 yrs</td></tr></table>`
+  },
+  {
+    id: 'approval_matrix',
+    keys: ['delegation','authority','approval matrix','hiring approval','ctc','compensation','offer approval','zonal acqui','ta head','hrbp','svp','vp2','fitment guidelines','notice period buyout','cibil score','iblc','indus dome','increment agc'],
+    title: 'Delegation of Authority — Hiring Approval Matrix',
+    html: `<h3>Hiring Approval Matrix (by Candidate CTC)</h3><table><tr><th>Candidate CTC</th><th>Zonal Acqui Partner</th><th>Zonal Acqui Head</th><th>TA Head</th></tr><tr><td>≤ ₹10L</td><td>≤30%</td><td>≤50%</td><td>≥50%</td></tr><tr><td>&gt;₹10L to ≤₹25L</td><td>—</td><td>≤25%</td><td>≤40%</td></tr><tr><td>&gt;₹25L to ≤₹45L</td><td>—</td><td>NA</td><td>≤30%</td></tr><tr><td>&gt;₹45L to ≤₹60L</td><td>—</td><td>NA</td><td>≤25%</td></tr><tr><td>&gt;₹60L & other</td><td>—</td><td>NA</td><td>≤25%</td></tr></table><p><em>Zonal Acquisition Partners/HRBP can offer up to VP2 grade, subject to candidate grade being at least 2 grades lower than the Zonal Partner's grade. SVP1 and above: TA Head approval required.</em></p><h3>HR Process Approval Matrix</h3><table><tr><th>HR Process</th><th>Zonal Acqui Partner / HRBP</th><th>TA Head</th><th>Exceptions</th></tr><tr><td>Confirmation amount at joining</td><td>≤₹5L</td><td>&gt;₹5L and ≤₹20L</td><td>CHRO</td></tr><tr><td>Hiring for HR Team</td><td>NA</td><td>≤VP2</td><td>CHRO</td></tr><tr><td>IBLC Increment on AGC</td><td>≤20%</td><td>≤40%</td><td>—</td></tr><tr><td>CIBIL Score</td><td>≥700</td><td>≥650</td><td>—</td></tr><tr><td>Indus Dome</td><td>NA</td><td>&lt;250</td><td>—</td></tr><tr><td>Notice Period Buyout</td><td>&lt;₹50,000</td><td>≥₹50,000</td><td>—</td></tr></table>`
+  },
+  {
+    id: 'deviation_approvals',
+    keys: ['deviation','grade deviation','age deviation','experience deviation','employment gap','gap','work experience deviation','campus deviation','mba deviation','graduate deviation','deviation matrix','deviation approval'],
+    title: 'Deviation Approval Matrix',
+    html: `<h3>Deviation Approval Matrix</h3><table><tr><th>Type of Deviation</th><th>Approver</th></tr><tr><td>1 Grade Deviation — Campus (Tier 1 MBA/Tech/CA, Tier 2, CA 2020 and earlier)</td><td>Zonal Acquisition Head</td></tr><tr><td>2 Grade Deviation — Campus</td><td>TA Head</td></tr><tr><td>1 Grade Deviation — Other MBA</td><td>Zonal Acquisition Head</td></tr><tr><td>2 Grade Deviation — Other MBA</td><td>TA Head</td></tr><tr><td>1 Grade Deviation — Graduate</td><td>Zonal Acquisition Head</td></tr><tr><td>2 Grade Deviation — Graduate</td><td>TA Head</td></tr><tr><td>Age deviation &lt;24 months</td><td>Zonal Acquisition Head</td></tr><tr><td>Age deviation ≥24 months</td><td>TA Head</td></tr><tr><td>Work Experience Deviation &lt;12 months</td><td>Zonal Acquisition Head</td></tr><tr><td>Work Experience Deviation ≥12 months</td><td>TA Head</td></tr><tr><td>Grade deviation through Compensation Matrix</td><td>TA Head</td></tr><tr><td>Self-business / family business / non-relevant work ex</td><td>Zonal Recruitment Head</td></tr><tr><td>Employment Gap &lt;12 months</td><td>Zonal Acquisition Head</td></tr><tr><td>Employment Gap ≥12 months</td><td>TA Head</td></tr></table>`
+  },
+  {
+    id: 'other_guidelines',
+    keys: ['rehire','cooling period','joining date','extension','blood relative','relative','spouse','sibling','parent','children','family business','married post','6 month cooling','other guideline','important guideline','rehire guideline'],
+    title: 'Other Important HR Guidelines',
+    html: `<h3>Rehire Guidelines — No Cooling Period</h3><ul><li>Grade and salary fitment follows <strong>normal progression</strong> as if the employee had stayed</li><li>Linear progression at <strong>8% YoY</strong> per appraisal year lost</li><li>No increment/grade revision if joining within an appraisal year</li><li>Above 3 years/appraisal cycle: <strong>market fitment</strong> to be considered</li></ul><h3>Cooling Period — For Candidates Who Declined Our Offer</h3><p>A <strong>6-month cooling period</strong> applies to candidates who declined an earlier IndusInd Bank offer.</p><h3>Joining Date Extension</h3><ul><li>Up to <strong>30 days</strong> beyond agreed joining date → <strong>Zonal Acquisition Head</strong></li><li>Beyond 30 days → <strong>TA Head / NHRP</strong></li></ul><h3>Employment of Immediate Blood Relatives</h3><ul><li>The Bank restricts employment of immediate blood relatives of existing employees</li><li>Restricted: <strong>Parents, Siblings, Spouse, and Children</strong></li><li>If two employees marry post-joining, Bank will not place both in the same branch, unit, or department, or in a direct/indirect reporting relationship</li></ul>`
+  },
+  {
+    id: 'grade_parity',
+    keys: ['grade parity','parity','competition grade','indusind vs','vs icici','vs hdfc','vs axis','vs kotak','vs dbs','vs scb','vs hsbc','grade comparison','bank comparison','competitor grade'],
+    title: 'Grade Parity — IndusInd vs Competitor Banks',
+    html: `<h3>Grade Parity with Competitor Banks (Selected)</h3><table><tr><th>IndusInd Grade</th><th>ICICI</th><th>HDFC</th><th>Axis</th><th>Kotak</th></tr><tr><td>Officer / Sr. Officer</td><td>SO</td><td>SO (Sales Officer)</td><td>BDE/SO/O</td><td>M1 (Asst. Manager)</td></tr><tr><td>AM</td><td>AM1/AM2</td><td>E1 (Asst. Manager)</td><td>AM</td><td>M2 (Dep. Manager)</td></tr><tr><td>DM</td><td>DM1</td><td>E2 (Dep. Manager)</td><td>DM</td><td>M3 (Manager)</td></tr><tr><td>MGR / CM</td><td>DM2/M1</td><td>E3 (Manager)</td><td>Manager</td><td>M4 (SM)</td></tr><tr><td>AVP1/AVP2</td><td>M2/CM1</td><td>E4 (SM)</td><td>AVP/SM</td><td>M5 (AVP)</td></tr><tr><td>DVP1/DVP2</td><td>ALT (CM2)</td><td>D1 (AVP)</td><td>AVP</td><td>M6 (DVP)</td></tr><tr><td>VP1/VP2</td><td>ALT (AGM)</td><td>D2 (DVP)</td><td>VP</td><td>M7 (VP)</td></tr><tr><td>SVP1/SVP2</td><td>—</td><td>D3 (VP)</td><td>SVP-II/SVP-I</td><td>M8 (SVP)</td></tr><tr><td>EVP1/SVP3</td><td>—</td><td>D4/D5 (SVP/SVP-II)</td><td>EVP/SVP-II</td><td>M9 (EVP)</td></tr></table><h3>Also includes:</h3><ul><li><strong>DBS:</strong> Band 4 (ED), Band 5 (Director), Band 6 (AD), Band 7 (Manager), Band 8 (AM), Band 9 (Sr Officer), Band 10 (Officer)</li><li><strong>SCB:</strong> MD (VP1+), Director (SVP), AD (DVP), Manager (CM/MGR), Officer/Sr Officer (AM/DM)</li><li><strong>HSBC:</strong> MD (2), Director (3), SVP (4), VP (5), AVP (6/7), Assistant (8)</li></ul>`
+  }
+];
+
+// ════════════════ SEARCH ENGINE ════════════════
+function findAnswer(query) {
+  const q = query.toLowerCase();
+  const scores = KB.map(topic => {
+    let score = 0;
+    for (const kw of topic.keys) {
+      if (q.includes(kw)) score += kw.split(' ').length * 3;
+    }
+    // Word-level partial matching
+    const words = q.split(/\s+/).filter(w => w.length >= 3);
+    for (const word of words) {
+      for (const kw of topic.keys) {
+        if (kw.includes(word) || word.includes(kw.split(' ')[0])) score += 0.5;
+      }
+    }
+    return { topic, score };
+  });
+
+  scores.sort((a, b) => b.score - a.score);
+  const best = scores[0];
+
+  if (!best || best.score < 1) return notFound(q);
+
+  return `<h3>${best.topic.title}</h3>` + best.topic.html;
+}
+
+function notFound(q) {
+  const shortcuts = [
+    ['RM Assets Role', 'RM Assets role overview and success profile'],
+    ['RM Liabilities Role', 'RM liabilities relationship manager role'],
+    ['BEI Questions', 'all BEI interview questions'],
+    ['Green & Red Flags', 'green flags and red flags candidate evaluation'],
+    ['BDM Hiring', 'BDM sales officer role hiring playbook'],
+    ['AI Assessment', 'AI assessment framework RM assets'],
+    ['Recruitment Strategy', 'recruitment strategy 5 pillars'],
+    ['Competitor Sourcing', 'competitor sourcing profiles HDFC ICICI Axis'],
+    ['Approval Matrix', 'delegation of authority hiring approval matrix'],
+    ['Grade Fitment', 'grade fitment education experience'],
+    ['Scoring Guide', 'interview scoring weights dimensions'],
+    ['Deviation Approvals', 'deviation approval matrix'],
+    ['Grade Parity', 'grade parity competition ICICI HDFC Axis Kotak'],
+    ['HR Guidelines', 'rehire cooling period joining date blood relatives'],
+  ].map(([label, q]) => `<span class="tag-inline" onclick="ask('${q}')">${label}</span>`).join(' ');
+  return `<p>I couldn't find a specific match for that query. Here are topics I can help you with:</p><br>${shortcuts}`;
+}
+
+// ════════════════ CHAT UI ════════════════
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function ask(text) {
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+function hideWelcome() {
+  const w = document.getElementById('welcome');
+  if (w) w.remove();
+}
+function appendMsg(role, html) {
+  hideWelcome();
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const isUser = role === 'user';
+  div.innerHTML = `<div class="avatar ${isUser ? 'user-av' : 'ai-av'}">${isUser ? '👤' : 'IB'}</div><div class="bubble">${html}</div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+function showTyping() {
+  hideWelcome();
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ai'; div.id = 'typing';
+  div.innerHTML = `<div class="avatar ai-av">IB</div><div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+function sendMessage() {
+  const input = document.getElementById('user-input');
+  const userText = input.value.trim();
+  if (!userText) return;
+  input.value = ''; input.style.height = 'auto';
+  appendMsg('user', userText);
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    appendMsg('ai', findAnswer(userText));
+  }, 500);
+}
+</script>
+</body>
+</html>
